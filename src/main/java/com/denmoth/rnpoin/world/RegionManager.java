@@ -1,0 +1,94 @@
+package com.denmoth.rnpoin.world;
+
+import com.denmoth.rnpoin.client.RegionHudOverlay;
+import com.denmoth.rnpoin.config.NameConfig;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.biome.Biome;
+
+import java.util.Random;
+
+public class RegionManager {
+
+    private static String currentDisplayedName = "";
+    private static String pendingName = "";
+    private static long updateDeadline = 0;
+
+    public static final int PROVINCE_SCALE = 1000;
+
+    public static void tick(Player player) {
+        if (player.level().isClientSide) {
+            updateClientRegion(player);
+        }
+    }
+
+    private static void updateClientRegion(Player player) {
+        if (NameConfig.data == null) NameConfig.load();
+
+        BlockPos pos = player.blockPosition();
+        Holder<Biome> biomeHolder = player.level().getBiome(pos);
+
+        long zoneId = getZoneSeed(pos.getX(), pos.getZ());
+        String biomeKey = getBiomeKeyString(biomeHolder);
+        long nameSeed = zoneId ^ (biomeKey.hashCode() * 31L);
+
+        String calculatedName = RegionNameGenerator.generateName(biomeHolder, nameSeed);
+        String subTitle = formatBiomeName(biomeKey);
+
+        long now = player.level().getGameTime();
+
+        // Если имя изменилось
+        if (!calculatedName.equals(pendingName)) {
+            pendingName = calculatedName;
+            // Берем задержку из конфига!
+            updateDeadline = now + NameConfig.data.stability_ticks;
+        }
+
+        // Если время вышло и имя все еще актуально
+        if (now > updateDeadline && !pendingName.equals(currentDisplayedName)) {
+            currentDisplayedName = pendingName;
+            RegionHudOverlay.INSTANCE.showNotification(currentDisplayedName, subTitle);
+        }
+    }
+
+    public static long getZoneSeed(int x, int z) {
+        int cellX = Math.floorDiv(x, PROVINCE_SCALE);
+        int cellZ = Math.floorDiv(z, PROVINCE_SCALE);
+        long bestSeed = 0;
+        double minDst = Double.MAX_VALUE;
+
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                long chunkSeed = ((long)(cellX + i) * 341873128712L + (long)(cellZ + j) * 132897987541L);
+                Random r = new Random(chunkSeed);
+                int pX = (cellX + i) * PROVINCE_SCALE + r.nextInt(PROVINCE_SCALE);
+                int pZ = (cellZ + j) * PROVINCE_SCALE + r.nextInt(PROVINCE_SCALE);
+                double dist = (double)(x - pX) * (x - pX) + (double)(z - pZ) * (z - pZ);
+                if (dist < minDst) {
+                    minDst = dist;
+                    bestSeed = chunkSeed;
+                }
+            }
+        }
+        return bestSeed;
+    }
+
+    private static String getBiomeKeyString(Holder<Biome> biome) {
+        return biome.unwrapKey().map(key -> key.location().toString()).orElse("unknown");
+    }
+
+    private static String formatBiomeName(String key) {
+        String path = key.contains(":") ? key.split(":")[1] : key;
+        path = path.replace("_", " ");
+        StringBuilder sb = new StringBuilder();
+        for (String word : path.split(" ")) {
+            if (!word.isEmpty()) {
+                sb.append(Character.toUpperCase(word.charAt(0)));
+                sb.append(word.substring(1).toLowerCase());
+                sb.append(" ");
+            }
+        }
+        return sb.toString().trim();
+    }
+}
