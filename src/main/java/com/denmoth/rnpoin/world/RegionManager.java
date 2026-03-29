@@ -9,6 +9,8 @@ import net.minecraft.world.level.biome.Biome;
 
 import java.util.Random;
 
+import com.denmoth.rnpoin.client.ClientRegionData;
+
 public class RegionManager {
 
     private static String currentDisplayedName = "";
@@ -31,9 +33,11 @@ public class RegionManager {
 
         long zoneId = getZoneSeed(pos.getX(), pos.getZ());
         String biomeKey = getBiomeKeyString(biomeHolder);
-        long nameSeed = zoneId ^ (biomeKey.hashCode() * 31L);
+        long worldSeed = ClientRegionData.getWorldSeed();
+        long nameSeed = zoneId ^ (biomeKey.hashCode() * 31L) ^ worldSeed;
 
-        String calculatedName = RegionNameGenerator.generateName(biomeHolder, nameSeed);
+        String customName = ClientRegionData.getCustomName(zoneId);
+        String calculatedName = customName != null ? customName : RegionNameGenerator.generateName(biomeHolder, nameSeed);
         String subTitle = formatBiomeName(biomeKey);
 
         long now = player.level().getGameTime();
