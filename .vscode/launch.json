@@ -1,0 +1,149 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "neoforge - Client",
+      "presentation": {
+        "group": "Mod Development - neoforge",
+        "order": 0
+      },
+      "projectName": "neoforge",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@/home/denmoth/Projects/MC/RnPOIn/neoforge/build/moddev/clientRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@/home/denmoth/Projects/MC/RnPOIn/neoforge/build/moddev/clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003drnpoin%%/home/denmoth/Projects/MC/RnPOIn/neoforge/bin/main"
+      ],
+      "cwd": "${workspaceFolder}/neoforge/run",
+      "env": {
+        "MOD_CLASSES": "rnpoin%%/home/denmoth/Projects/MC/RnPOIn/neoforge/bin/main"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "neoforge - Data",
+      "presentation": {
+        "group": "Mod Development - neoforge",
+        "order": 1
+      },
+      "projectName": "neoforge",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@/home/denmoth/Projects/MC/RnPOIn/neoforge/build/moddev/dataRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@/home/denmoth/Projects/MC/RnPOIn/neoforge/build/moddev/dataRunVmArgs.txt",
+        "-Dfml.modFolders\u003drnpoin%%/home/denmoth/Projects/MC/RnPOIn/neoforge/bin/main"
+      ],
+      "cwd": "${workspaceFolder}/neoforge/run",
+      "env": {
+        "MOD_CLASSES": "rnpoin%%/home/denmoth/Projects/MC/RnPOIn/neoforge/bin/main"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "neoforge - Server",
+      "presentation": {
+        "group": "Mod Development - neoforge",
+        "order": 2
+      },
+      "projectName": "neoforge",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@/home/denmoth/Projects/MC/RnPOIn/neoforge/build/moddev/serverRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@/home/denmoth/Projects/MC/RnPOIn/neoforge/build/moddev/serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003drnpoin%%/home/denmoth/Projects/MC/RnPOIn/neoforge/bin/main"
+      ],
+      "cwd": "${workspaceFolder}/neoforge/run",
+      "env": {
+        "MOD_CLASSES": "rnpoin%%/home/denmoth/Projects/MC/RnPOIn/neoforge/bin/main"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "forge - Client",
+      "presentation": {
+        "group": "Mod Development - forge",
+        "order": 0
+      },
+      "projectName": "forge",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@/home/denmoth/Projects/MC/RnPOIn/forge/build/moddev/clientRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@/home/denmoth/Projects/MC/RnPOIn/forge/build/moddev/clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003drnpoin%%/home/denmoth/Projects/MC/RnPOIn/forge/bin/main"
+      ],
+      "cwd": "${workspaceFolder}/forge/run",
+      "env": {
+        "MOD_CLASSES": "rnpoin%%/home/denmoth/Projects/MC/RnPOIn/forge/bin/main"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "forge - Data",
+      "presentation": {
+        "group": "Mod Development - forge",
+        "order": 1
+      },
+      "projectName": "forge",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@/home/denmoth/Projects/MC/RnPOIn/forge/build/moddev/dataRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@/home/denmoth/Projects/MC/RnPOIn/forge/build/moddev/dataRunVmArgs.txt",
+        "-Dfml.modFolders\u003drnpoin%%/home/denmoth/Projects/MC/RnPOIn/forge/bin/main"
+      ],
+      "cwd": "${workspaceFolder}/forge/run",
+      "env": {
+        "MOD_CLASSES": "rnpoin%%/home/denmoth/Projects/MC/RnPOIn/forge/bin/main"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    },
+    {
+      "type": "java",
+      "request": "launch",
+      "name": "forge - Server",
+      "presentation": {
+        "group": "Mod Development - forge",
+        "order": 2
+      },
+      "projectName": "forge",
+      "mainClass": "net.neoforged.devlaunch.Main",
+      "args": [
+        "@/home/denmoth/Projects/MC/RnPOIn/forge/build/moddev/serverRunProgramArgs.txt"
+      ],
+      "vmArgs": [
+        "@/home/denmoth/Projects/MC/RnPOIn/forge/build/moddev/serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003drnpoin%%/home/denmoth/Projects/MC/RnPOIn/forge/bin/main"
+      ],
+      "cwd": "${workspaceFolder}/forge/run",
+      "env": {
+        "MOD_CLASSES": "rnpoin%%/home/denmoth/Projects/MC/RnPOIn/forge/bin/main"
+      },
+      "console": "internalConsole",
+      "shortenCommandLine": "none"
+    }
+  ]
+}
