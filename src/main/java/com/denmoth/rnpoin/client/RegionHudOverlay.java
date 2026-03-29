@@ -28,6 +28,8 @@ public class RegionHudOverlay implements IGuiOverlay {
 
     @Override
     public void render(ForgeGui gui, GuiGraphics guiGraphics, float partialTick, int screenWidth, int screenHeight) {
+        if (NameConfig.data != null && !NameConfig.data.hud_enabled) return;
+
         if (currentRegionName.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
@@ -55,25 +57,26 @@ public class RegionHudOverlay implements IGuiOverlay {
         int color = (alphaInt << 24) | 0xFFD700;
         int subColor = (alphaInt << 24) | 0xAAAAAA;
 
-        int centerX = screenWidth / 2;
+        float hPercent = (NameConfig.data != null) ? NameConfig.data.hud_horizontal_percent : 50.0f;
+        float vPercent = (NameConfig.data != null) ? NameConfig.data.hud_vertical_percent : 25.0f;
+        float scale = (NameConfig.data != null) ? NameConfig.data.hud_scale : 2.0f;
 
-        int verticalPercent = (NameConfig.data != null) ? NameConfig.data.hud_vertical_percent : 25;
-        int y = (int) (screenHeight * (verticalPercent / 100.0f));
+        int x = (int) (screenWidth * (hPercent / 100.0f));
+        int y = (int) (screenHeight * (vPercent / 100.0f));
 
         RenderSystem.enableBlend();
 
         guiGraphics.pose().pushPose();
 
-        float scale = 2.0f;
         guiGraphics.pose().scale(scale, scale, 1.0f);
         int textWidth = mc.font.width(currentRegionName);
 
-        guiGraphics.drawString(mc.font, currentRegionName, (int)(centerX / scale - textWidth / 2), (int)(y / scale), color, true);
+        guiGraphics.drawString(mc.font, currentRegionName, (int)(x / scale - textWidth / 2), (int)(y / scale), color, true);
 
         guiGraphics.pose().popPose();
 
         int subWidth = mc.font.width(subTitle);
-        guiGraphics.drawString(mc.font, subTitle, centerX - subWidth / 2, y + 25, subColor, true);
+        guiGraphics.drawString(mc.font, subTitle, x - subWidth / 2, y + (int)(12 * scale), subColor, true);
 
         RenderSystem.disableBlend();
     }

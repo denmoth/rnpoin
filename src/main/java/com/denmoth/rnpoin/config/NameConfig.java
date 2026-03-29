@@ -17,7 +17,10 @@ public class NameConfig {
 
     public static class NameData {
         public int stability_ticks = 20;
-        public int hud_vertical_percent = 25;
+        public float hud_horizontal_percent = 50.0f;
+        public float hud_vertical_percent = 25.0f;
+        public float hud_scale = 2.0f;
+        public boolean hud_enabled = true;
 
         public Map<String, List<String>> adjectives = new HashMap<>();
         public Map<String, List<String>> resource_adjectives = new HashMap<>();
@@ -59,7 +62,10 @@ public class NameConfig {
     private static void generateDefault() {
         data = new NameData();
         data.stability_ticks = 20;
-        data.hud_vertical_percent = 25;
+        data.hud_horizontal_percent = 50.0f;
+        data.hud_vertical_percent = 25.0f;
+        data.hud_scale = 2.0f;
+        data.hud_enabled = true;
 
         data.adjectives.put("generic", Arrays.asList("Great", "Lesser", "Old", "New", "High", "Far"));
         data.adjectives.put("forest", Arrays.asList("Whispering", "Dark", "Emerald", "Mossy", "Silent", "Dense"));
@@ -86,7 +92,7 @@ public class NameConfig {
         save();
     }
 
-    private static void save() {
+    public static void save() {
         try {
             Writer writer = Files.newBufferedWriter(CONFIG_PATH);
             GSON.toJson(data, writer);
