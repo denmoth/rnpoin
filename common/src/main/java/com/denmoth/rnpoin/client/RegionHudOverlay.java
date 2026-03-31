@@ -34,25 +34,36 @@ public class RegionHudOverlay {
         long now = mc.level.getGameTime();
         float alpha = 1.0f;
 
-        if (now > fadeOutStart + FADE_DURATION) {
-            return;
-        }
+        if (!NameConfig.data.hud_always_on) {
+            if (now > fadeOutStart + FADE_DURATION) {
+                return;
+            }
 
-        if (now > fadeOutStart) {
-            long fadeTime = now - fadeOutStart;
-            alpha = 1.0f - (float) fadeTime / FADE_DURATION;
-        }
+            if (now > fadeOutStart) {
+                long fadeTime = now - fadeOutStart;
+                alpha = 1.0f - (float) fadeTime / FADE_DURATION;
+            }
 
-        long lifeTime = DISPLAY_DURATION - (fadeOutStart - now);
-        if (lifeTime < 10) {
-            alpha = (float) lifeTime / 10.0f;
+            long lifeTime = DISPLAY_DURATION - (fadeOutStart - now);
+            if (lifeTime < 10) {
+                alpha = (float) lifeTime / 10.0f;
+            }
         }
 
         int alphaInt = (int) (alpha * 255);
         if (alphaInt < 5) return;
 
-        int color = (alphaInt << 24) | 0xFFD700;
-        int subColor = (alphaInt << 24) | 0xAAAAAA;
+        int titleColorHex = 0xFFD700;
+        int subColorHex = 0xAAAAAA;
+        try {
+            if (NameConfig.data != null) {
+                titleColorHex = Integer.decode(NameConfig.data.title_color.replace("#", "0x"));
+                subColorHex = Integer.decode(NameConfig.data.subtitle_color.replace("#", "0x"));
+            }
+        } catch (Exception ignored) {}
+
+        int color = (alphaInt << 24) | (titleColorHex & 0xFFFFFF);
+        int subColor = (alphaInt << 24) | (subColorHex & 0xFFFFFF);
 
         float hPercent = (NameConfig.data != null) ? NameConfig.data.hud_horizontal_percent : 50.0f;
         float vPercent = (NameConfig.data != null) ? NameConfig.data.hud_vertical_percent : 25.0f;

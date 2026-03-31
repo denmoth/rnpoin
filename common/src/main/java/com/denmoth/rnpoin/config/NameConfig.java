@@ -20,6 +20,11 @@ public class NameConfig {
         public float hud_vertical_percent = 25.0f;
         public float hud_scale = 2.0f;
         public boolean hud_enabled = true;
+        public boolean hud_always_on = false;
+        public boolean show_title_on_enter = false;
+        public boolean show_actionbar_always = false;
+        public String title_color = "#FFD700";
+        public String subtitle_color = "#AAAAAA";
         public int max_renames_per_region = -1; // -1 = infinite, 0 = disabled, >0 = limit
 
         public Map<String, List<String>> adjectives = new HashMap<>();
@@ -66,6 +71,11 @@ public class NameConfig {
         data.hud_vertical_percent = 25.0f;
         data.hud_scale = 2.0f;
         data.hud_enabled = true;
+        data.hud_always_on = false;
+        data.show_title_on_enter = false;
+        data.show_actionbar_always = false;
+        data.title_color = "#FFD700";
+        data.subtitle_color = "#AAAAAA";
         data.max_renames_per_region = -1;
 
         data.adjectives.put("generic", Arrays.asList("rnpoin.word.adj.great", "rnpoin.word.adj.lesser", "rnpoin.word.adj.old", "rnpoin.word.adj.new", "rnpoin.word.adj.high", "rnpoin.word.adj.far"));

@@ -18,6 +18,10 @@ public class RegionPositionScreen extends Screen {
     private float vPercent;
     private float currentScale;
     private boolean isEnabled;
+    private boolean isAlwaysOn;
+    private boolean showTitle;
+    private boolean showActionBar;
+    
     private Button scaleButton;
 
     public RegionPositionScreen(Screen parent) {
@@ -29,11 +33,17 @@ public class RegionPositionScreen extends Screen {
             this.vPercent = NameConfig.data.hud_vertical_percent;
             this.currentScale = NameConfig.data.hud_scale;
             this.isEnabled = NameConfig.data.hud_enabled;
+            this.isAlwaysOn = NameConfig.data.hud_always_on;
+            this.showTitle = NameConfig.data.show_title_on_enter;
+            this.showActionBar = NameConfig.data.show_actionbar_always;
         } else {
             this.hPercent = 50.0f;
             this.vPercent = 25.0f;
             this.currentScale = 2.0f;
             this.isEnabled = true;
+            this.isAlwaysOn = false;
+            this.showTitle = false;
+            this.showActionBar = false;
         }
     }
 
@@ -46,17 +56,32 @@ public class RegionPositionScreen extends Screen {
         this.scaleButton = Button.builder(Component.literal("Scale: " + String.format("%.1f", currentScale)), b -> {
             currentScale = 2.0f; // Reset to default on click
             b.setMessage(Component.literal("Scale: " + String.format("%.1f", currentScale)));
-        }).bounds(centerX - 100, this.height - 50, 60, 20).build();
+        }).bounds(centerX - 150, this.height - 50, 60, 20).build();
         this.addRenderableWidget(this.scaleButton);
 
-        this.addRenderableWidget(Button.builder(Component.literal("Toggle: " + (isEnabled ? "ON" : "OFF")), b -> {
+        this.addRenderableWidget(Button.builder(Component.literal("HUD: " + (isEnabled ? "ON" : "OFF")), b -> {
             isEnabled = !isEnabled;
-            b.setMessage(Component.literal("Toggle: " + (isEnabled ? "ON" : "OFF")));
-        }).bounds(centerX - 35, this.height - 50, 70, 20).build());
+            b.setMessage(Component.literal("HUD: " + (isEnabled ? "ON" : "OFF")));
+        }).bounds(centerX - 85, this.height - 50, 60, 20).build());
+
+        this.addRenderableWidget(Button.builder(Component.literal("Always: " + (isAlwaysOn ? "ON" : "OFF")), b -> {
+            isAlwaysOn = !isAlwaysOn;
+            b.setMessage(Component.literal("Always: " + (isAlwaysOn ? "ON" : "OFF")));
+        }).bounds(centerX - 20, this.height - 50, 60, 20).build());
+        
+        this.addRenderableWidget(Button.builder(Component.literal("Title: " + (showTitle ? "ON" : "OFF")), b -> {
+            showTitle = !showTitle;
+            b.setMessage(Component.literal("Title: " + (showTitle ? "ON" : "OFF")));
+        }).bounds(centerX + 45, this.height - 50, 50, 20).build());
+        
+        this.addRenderableWidget(Button.builder(Component.literal("ActionBar: " + (showActionBar ? "ON" : "OFF")), b -> {
+            showActionBar = !showActionBar;
+            b.setMessage(Component.literal("ActionBar: " + (showActionBar ? "ON" : "OFF")));
+        }).bounds(centerX + 100, this.height - 50, 70, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Save & Close"), b -> {
             saveAndClose();
-        }).bounds(centerX + 40, this.height - 50, 80, 20).build());
+        }).bounds(centerX - 40, this.height - 25, 80, 20).build());
     }
 
     private void saveAndClose() {
@@ -65,6 +90,9 @@ public class RegionPositionScreen extends Screen {
             NameConfig.data.hud_vertical_percent = this.vPercent;
             NameConfig.data.hud_scale = this.currentScale;
             NameConfig.data.hud_enabled = this.isEnabled;
+            NameConfig.data.hud_always_on = this.isAlwaysOn;
+            NameConfig.data.show_title_on_enter = this.showTitle;
+            NameConfig.data.show_actionbar_always = this.showActionBar;
             NameConfig.save();
         }
         if (this.minecraft != null) {
