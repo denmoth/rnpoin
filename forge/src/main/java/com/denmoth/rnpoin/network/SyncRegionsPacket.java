@@ -9,10 +9,10 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class SyncRegionsPacket {
-    private final Map<Long, CustomRegionData> regions;
+    private final Map<String, CustomRegionData> regions;
     private final long worldSeed;
 
-    public SyncRegionsPacket(Map<Long, CustomRegionData> regions, long worldSeed) {
+    public SyncRegionsPacket(Map<String, CustomRegionData> regions, long worldSeed) {
         this.regions = regions;
         this.worldSeed = worldSeed;
     }
@@ -22,7 +22,7 @@ public class SyncRegionsPacket {
         this.regions = new HashMap<>();
         int size = buf.readInt();
         for (int i = 0; i < size; i++) {
-            long id = buf.readLong();
+            String id = buf.readUtf();
             String name = buf.readUtf();
             int count = buf.readInt();
             this.regions.put(id, new CustomRegionData(name, count));
@@ -32,8 +32,8 @@ public class SyncRegionsPacket {
     public void encode(FriendlyByteBuf buf) {
         buf.writeLong(worldSeed);
         buf.writeInt(regions.size());
-        for (Map.Entry<Long, CustomRegionData> entry : regions.entrySet()) {
-            buf.writeLong(entry.getKey());
+        for (Map.Entry<String, CustomRegionData> entry : regions.entrySet()) {
+            buf.writeUtf(entry.getKey());
             buf.writeUtf(entry.getValue().customName);
             buf.writeInt(entry.getValue().renameCount);
         }

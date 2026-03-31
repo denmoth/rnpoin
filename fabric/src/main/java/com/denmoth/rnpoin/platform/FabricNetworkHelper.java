@@ -27,12 +27,12 @@ public class FabricNetworkHelper implements INetworkHelper {
     }
 
     @Override
-    public void sendSyncPacketToPlayer(ServerPlayer player, Map<Long, CustomRegionData> regions, long seed) {
+    public void sendSyncPacketToPlayer(ServerPlayer player, Map<String, CustomRegionData> regions, long seed) {
         FriendlyByteBuf buf = PacketByteBufs.create();
         buf.writeLong(seed);
         buf.writeInt(regions.size());
-        for (Map.Entry<Long, CustomRegionData> entry : regions.entrySet()) {
-            buf.writeLong(entry.getKey());
+        for (Map.Entry<String, CustomRegionData> entry : regions.entrySet()) {
+            buf.writeUtf(entry.getKey());
             buf.writeUtf(entry.getValue().customName);
             buf.writeInt(entry.getValue().renameCount);
         }
@@ -40,12 +40,12 @@ public class FabricNetworkHelper implements INetworkHelper {
     }
 
     @Override
-    public void sendSyncPacketToAll(MinecraftServer server, Map<Long, CustomRegionData> regions, long seed) {
+    public void sendSyncPacketToAll(MinecraftServer server, Map<String, CustomRegionData> regions, long seed) {
         FriendlyByteBuf buf = PacketByteBufs.create();
         buf.writeLong(seed);
         buf.writeInt(regions.size());
-        for (Map.Entry<Long, CustomRegionData> entry : regions.entrySet()) {
-            buf.writeLong(entry.getKey());
+        for (Map.Entry<String, CustomRegionData> entry : regions.entrySet()) {
+            buf.writeUtf(entry.getKey());
             buf.writeUtf(entry.getValue().customName);
             buf.writeInt(entry.getValue().renameCount);
         }

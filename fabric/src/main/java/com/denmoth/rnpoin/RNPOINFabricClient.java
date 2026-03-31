@@ -55,10 +55,10 @@ public class RNPOINFabricClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(FabricNetworkHelper.SYNC_PACKET, (client, handler, buf, responseSender) -> {
             long worldSeed = buf.readLong();
-            Map<Long, CustomRegionData> regions = new HashMap<>();
+            Map<String, CustomRegionData> regions = new HashMap<>();
             int size = buf.readInt();
             for (int i = 0; i < size; i++) {
-                long id = buf.readLong();
+                String id = buf.readUtf();
                 String name = buf.readUtf();
                 int count = buf.readInt();
                 regions.put(id, new CustomRegionData(name, count));

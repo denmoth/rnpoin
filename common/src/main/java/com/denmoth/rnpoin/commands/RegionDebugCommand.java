@@ -31,10 +31,14 @@ public class RegionDebugCommand {
                                 .executes(ctx -> {
                                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                                     String newName = StringArgumentType.getString(ctx, "name");
-                                    long zoneId = RegionManager.getZoneSeed(p.getBlockX(), p.getBlockZ());
-                                    
+                                    BlockPos pos = p.blockPosition();
+                                    Holder<Biome> biomeHolder = p.serverLevel().getBiome(pos);
+                                    String biomeKey = biomeHolder.unwrapKey().map(k -> k.location().toString()).orElse("unknown");
+                                    long zoneId = RegionManager.getZoneSeed(pos.getX(), pos.getZ());
+                                    String microId = RegionManager.getMicroRegionId(zoneId, biomeKey);
+
                                     RegionDataStorage storage = RegionDataStorage.get(p.serverLevel());
-                                    storage.setRegionData(zoneId, newName, 0); // Admins reset the counter
+                                    storage.setRegionData(microId, newName, 0);
                                     Services.NETWORK.sendSyncPacketToAll(p.getServer(), storage.getAllData(), p.serverLevel().getSeed());
                                     
                                     ctx.getSource().sendSuccess(() -> Component.literal("Region renamed to: " + newName), true);
@@ -44,10 +48,14 @@ public class RegionDebugCommand {
                         .requires(s -> s.hasPermission(2))
                         .executes(ctx -> {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();
-                            long zoneId = RegionManager.getZoneSeed(p.getBlockX(), p.getBlockZ());
-                            
+                            BlockPos pos = p.blockPosition();
+                            Holder<Biome> biomeHolder = p.serverLevel().getBiome(pos);
+                            String biomeKey = biomeHolder.unwrapKey().map(k -> k.location().toString()).orElse("unknown");
+                            long zoneId = RegionManager.getZoneSeed(pos.getX(), pos.getZ());
+                            String microId = RegionManager.getMicroRegionId(zoneId, biomeKey);
+
                             RegionDataStorage storage = RegionDataStorage.get(p.serverLevel());
-                            storage.setRegionData(zoneId, null, 0);
+                            storage.setRegionData(microId, null, 0);
                             Services.NETWORK.sendSyncPacketToAll(p.getServer(), storage.getAllData(), p.serverLevel().getSeed());
                             
                             ctx.getSource().sendSuccess(() -> Component.literal("Region name cleared."), true);

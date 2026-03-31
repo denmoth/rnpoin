@@ -15,6 +15,8 @@ import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -26,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.biome.Biome;
 
 public class RNPOINFabric implements ModInitializer {
 
@@ -72,10 +75,14 @@ public class RNPOINFabric implements ModInitializer {
             boolean isAdmin = buf.readBoolean();
             
             server.execute(() -> {
-                long zoneId = RegionManager.getZoneSeed(player.getBlockX(), player.getBlockZ());
+                BlockPos pos = player.blockPosition();
+                Holder<Biome> biomeHolder = player.serverLevel().getBiome(pos);
+                String biomeKey = biomeHolder.unwrapKey().map(k -> k.location().toString()).orElse("unknown");
+                long zoneId = RegionManager.getZoneSeed(pos.getX(), pos.getZ());
+                String microId = RegionManager.getMicroRegionId(zoneId, biomeKey);
                 RegionDataStorage storage = RegionDataStorage.get(player.serverLevel());
-                
-                CustomRegionData currentData = storage.getRegionData(zoneId);
+
+                CustomRegionData currentData = storage.getRegionData(microId);
                 int limit = NameConfig.data != null ? NameConfig.data.max_renames_per_region : -1;
                 
                 int renames = currentData == null ? 0 : currentData.renameCount;
@@ -99,7 +106,7 @@ public class RNPOINFabric implements ModInitializer {
                     }
                 }
                 
-                storage.setRegionData(zoneId, newName, renames + 1);
+                storage.setRegionData(microId, newName, renames + 1);
                 Services.NETWORK.sendSyncPacketToAll(server, storage.getAllData(), player.serverLevel().getSeed());
             });
         });

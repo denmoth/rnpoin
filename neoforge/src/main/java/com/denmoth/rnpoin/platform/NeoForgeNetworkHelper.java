@@ -18,12 +18,12 @@ public class NeoForgeNetworkHelper implements INetworkHelper {
     }
 
     @Override
-    public void sendSyncPacketToPlayer(ServerPlayer player, Map<Long, CustomRegionData> regions, long seed) {
+    public void sendSyncPacketToPlayer(ServerPlayer player, Map<String, CustomRegionData> regions, long seed) {
         PacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new SyncRegionsPacket(regions, seed));
     }
 
     @Override
-    public void sendSyncPacketToAll(net.minecraft.server.MinecraftServer server, Map<Long, CustomRegionData> regions, long seed) {
+    public void sendSyncPacketToAll(net.minecraft.server.MinecraftServer server, Map<String, CustomRegionData> regions, long seed) {
         PacketHandler.INSTANCE.send(PacketDistributor.ALL.noArg(), new SyncRegionsPacket(regions, seed));
     }
 }

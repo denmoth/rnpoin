@@ -4,9 +4,12 @@ import com.denmoth.rnpoin.config.NameConfig;
 import com.denmoth.rnpoin.world.CustomRegionData;
 import com.denmoth.rnpoin.world.RegionDataStorage;
 import com.denmoth.rnpoin.world.RegionManager;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
 
@@ -35,12 +38,17 @@ public class RenameRegionPacket {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player != null) {
-                long zoneId = RegionManager.getZoneSeed(player.getBlockX(), player.getBlockZ());
+                BlockPos pos = player.blockPosition();
+                Holder<Biome> biomeHolder = player.serverLevel().getBiome(pos);
+                String biomeKey = biomeHolder.unwrapKey()
+                        .map(k -> k.location().toString()).orElse("unknown");
+                long zoneId = RegionManager.getZoneSeed(pos.getX(), pos.getZ());
+                String microId = RegionManager.getMicroRegionId(zoneId, biomeKey);
                 RegionDataStorage storage = RegionDataStorage.get(player.serverLevel());
-                
-                CustomRegionData currentData = storage.getRegionData(zoneId);
+
+                CustomRegionData currentData = storage.getRegionData(microId);
                 int limit = NameConfig.data != null ? NameConfig.data.max_renames_per_region : -1;
-                
+
                 int renames = currentData == null ? 0 : currentData.renameCount;
 
                 if (!isAdmin) {
@@ -48,7 +56,7 @@ public class RenameRegionPacket {
                         player.displayClientMessage(Component.translatable("rnpoin.message.rename_limit_reached"), true);
                         return;
                     }
-                    
+
                     // Consume item
                     net.minecraft.world.item.ItemStack handItem = player.getMainHandItem();
                     if (handItem.getItem() == com.denmoth.rnpoin.RNPOIN.REGION_CHARTER.get()) {
@@ -64,8 +72,8 @@ public class RenameRegionPacket {
                         }
                     }
                 }
-                
-                storage.setRegionData(zoneId, newName, renames + 1);
+
+                storage.setRegionData(microId, newName, renames + 1);
                 
                 // Sync to all players
                 PacketHandler.INSTANCE.send(PacketDistributor.ALL.noArg(), new SyncRegionsPacket(storage.getAllData(), player.serverLevel().getSeed()));

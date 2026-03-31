@@ -11,7 +11,7 @@ public class RegionDataStorage extends SavedData {
 
     private static final String DATA_NAME = "rnpoin_regions";
 
-    private final Map<Long, CustomRegionData> regions = new HashMap<>();
+    private final Map<String, CustomRegionData> regions = new HashMap<>();
 
     public static RegionDataStorage get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(
@@ -21,20 +21,20 @@ public class RegionDataStorage extends SavedData {
         );
     }
 
-    public CustomRegionData getRegionData(long zoneId) {
-        return regions.get(zoneId);
+    public CustomRegionData getRegionData(String microId) {
+        return regions.get(microId);
     }
 
-    public void setRegionData(long zoneId, String newName, int newCount) {
+    public void setRegionData(String microId, String newName, int newCount) {
         if (newName == null) {
-            regions.remove(zoneId);
+            regions.remove(microId);
         } else {
-            regions.put(zoneId, new CustomRegionData(newName, newCount));
+            regions.put(microId, new CustomRegionData(newName, newCount));
         }
         this.setDirty();
     }
 
-    public Map<Long, CustomRegionData> getAllData() {
+    public Map<String, CustomRegionData> getAllData() {
         return regions;
     }
 
@@ -43,11 +43,8 @@ public class RegionDataStorage extends SavedData {
         if (nbt.contains("regions")) {
             CompoundTag regionsTag = nbt.getCompound("regions");
             for (String key : regionsTag.getAllKeys()) {
-                try {
-                    long zoneId = Long.parseLong(key);
-                    CompoundTag dataTag = regionsTag.getCompound(key);
-                    storage.regions.put(zoneId, CustomRegionData.load(dataTag));
-                } catch (NumberFormatException ignored) {}
+                CompoundTag dataTag = regionsTag.getCompound(key);
+                storage.regions.put(key, CustomRegionData.load(dataTag));
             }
         }
         return storage;
@@ -56,8 +53,8 @@ public class RegionDataStorage extends SavedData {
     @Override
     public CompoundTag save(CompoundTag nbt) {
         CompoundTag regionsTag = new CompoundTag();
-        for (Map.Entry<Long, CustomRegionData> entry : regions.entrySet()) {
-            regionsTag.put(entry.getKey().toString(), entry.getValue().save());
+        for (Map.Entry<String, CustomRegionData> entry : regions.entrySet()) {
+            regionsTag.put(entry.getKey(), entry.getValue().save());
         }
         nbt.put("regions", regionsTag);
         return nbt;

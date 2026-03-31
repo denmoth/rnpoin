@@ -6,16 +6,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ClientRegionData {
-    private static Map<Long, CustomRegionData> customRegions = new HashMap<>();
+    private static Map<String, CustomRegionData> customRegions = new HashMap<>();
     private static long worldSeed = 0;
 
-    public static void updateRegions(Map<Long, CustomRegionData> data, long seed) {
+    public static void updateRegions(Map<String, CustomRegionData> data, long seed) {
         customRegions = data;
         worldSeed = seed;
     }
 
-    public static String getCustomName(long zoneId) {
-        CustomRegionData data = customRegions.get(zoneId);
+    public static String getCustomName(String microId) {
+        CustomRegionData data = customRegions.get(microId);
         return data != null ? data.customName : null;
     }
 

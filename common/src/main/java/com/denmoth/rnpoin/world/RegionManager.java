@@ -31,6 +31,7 @@ public class RegionManager {
 
         long zoneId = getZoneSeed(pos.getX(), pos.getZ());
         String biomeKey = getBiomeKeyString(biomeHolder);
+        String microId = getMicroRegionId(zoneId, biomeKey);
         
         long worldSeed;
         if (player.level().isClientSide) {
@@ -43,10 +44,10 @@ public class RegionManager {
 
         String customName;
         if (player.level().isClientSide) {
-            customName = ClientRegionData.getCustomName(zoneId);
+            customName = ClientRegionData.getCustomName(microId);
         } else {
             RegionDataStorage storage = RegionDataStorage.get((net.minecraft.server.level.ServerLevel)player.level());
-            CustomRegionData cd = storage.getRegionData(zoneId);
+            CustomRegionData cd = storage.getRegionData(microId);
             customName = cd != null ? cd.customName : null;
         }
         
@@ -61,10 +62,11 @@ public class RegionManager {
 
         long zoneId = getZoneSeed(pos.getX(), pos.getZ());
         String biomeKey = getBiomeKeyString(biomeHolder);
+        String microId = getMicroRegionId(zoneId, biomeKey);
         long worldSeed = ClientRegionData.getWorldSeed();
         long nameSeed = zoneId ^ (biomeKey.hashCode() * 31L) ^ worldSeed;
 
-        String customName = ClientRegionData.getCustomName(zoneId);
+        String customName = ClientRegionData.getCustomName(microId);
         String calculatedName = customName != null ? customName : RegionNameGenerator.generateName(biomeHolder, nameSeed);
         String subTitle = formatBiomeName(biomeKey);
 
@@ -115,6 +117,10 @@ public class RegionManager {
             }
         }
         return bestSeed;
+    }
+
+    public static String getMicroRegionId(long zoneId, String biomeKey) {
+        return zoneId + "_" + biomeKey;
     }
 
     private static String getBiomeKeyString(Holder<Biome> biome) {
