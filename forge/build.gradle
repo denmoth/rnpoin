@@ -29,7 +29,7 @@ legacyForge {
         }
         data {
             data()
-            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', project.file('../common/src/generated/resources/').getAbsolutePath(), '--existing', project.file('../common/src/main/resources/').getAbsolutePath()
         }
         server {
             server()
@@ -43,7 +43,7 @@ legacyForge {
     }
 }
 
-sourceSets.main.resources.srcDir 'src/generated/resources'
+sourceSets.main.resources.srcDir project(':common').file('src/generated/resources')
 
 dependencies {
     compileOnly project(":common")
