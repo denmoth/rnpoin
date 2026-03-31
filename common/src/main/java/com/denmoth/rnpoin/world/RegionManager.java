@@ -25,6 +25,34 @@ public class RegionManager {
         }
     }
 
+    public static String getRegionNameForPlayer(Player player) {
+        BlockPos pos = player.blockPosition();
+        Holder<Biome> biomeHolder = player.level().getBiome(pos);
+
+        long zoneId = getZoneSeed(pos.getX(), pos.getZ());
+        String biomeKey = getBiomeKeyString(biomeHolder);
+        
+        long worldSeed;
+        if (player.level().isClientSide) {
+            worldSeed = ClientRegionData.getWorldSeed();
+        } else {
+            worldSeed = ((net.minecraft.server.level.ServerLevel)player.level()).getSeed();
+        }
+        
+        long nameSeed = zoneId ^ (biomeKey.hashCode() * 31L) ^ worldSeed;
+
+        String customName;
+        if (player.level().isClientSide) {
+            customName = ClientRegionData.getCustomName(zoneId);
+        } else {
+            RegionDataStorage storage = RegionDataStorage.get((net.minecraft.server.level.ServerLevel)player.level());
+            CustomRegionData cd = storage.getRegionData(zoneId);
+            customName = cd != null ? cd.customName : null;
+        }
+        
+        return customName != null ? customName : RegionNameGenerator.generateName(biomeHolder, nameSeed);
+    }
+
     private static void updateClientRegion(Player player) {
         if (NameConfig.data == null) NameConfig.load();
 
@@ -52,7 +80,18 @@ public class RegionManager {
         // Если время вышло и имя все еще актуально
         if (now > updateDeadline && !pendingName.equals(currentDisplayedName)) {
             currentDisplayedName = pendingName;
+            
+            // On region change trigger notifications
+            if (NameConfig.data.show_title_on_enter) {
+                net.minecraft.client.Minecraft.getInstance().gui.setTitle(net.minecraft.network.chat.Component.literal(currentDisplayedName));
+                net.minecraft.client.Minecraft.getInstance().gui.setSubtitle(net.minecraft.network.chat.Component.literal(subTitle));
+            }
+            
             RegionHudOverlay.INSTANCE.showNotification(currentDisplayedName, subTitle);
+        }
+
+        if (NameConfig.data.show_actionbar_always && !currentDisplayedName.isEmpty()) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.literal(currentDisplayedName + " - " + subTitle), true);
         }
     }
 

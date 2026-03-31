@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.minecraft.client.Minecraft;
 
 import java.util.HashMap;
@@ -20,6 +21,17 @@ import java.util.Map;
 public class RNPOINFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        ClientSendMessageEvents.MODIFY_CHAT.register(message -> {
+            if (message.contains("{region}")) {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player != null) {
+                    String regionName = RegionManager.getRegionNameForPlayer(mc.player);
+                    return message.replace("{region}", regionName);
+                }
+            }
+            return message;
+        });
+
         HudRenderCallback.EVENT.register((guiGraphics, tickDelta) -> {
             RegionHudOverlay.INSTANCE.render(guiGraphics, tickDelta, Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight());
         });
