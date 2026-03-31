@@ -62,6 +62,18 @@ public class ClientModEvents {
         }
 
         @SubscribeEvent
+        public static void onClientChat(net.minecraftforge.client.event.ClientChatEvent event) {
+            String message = event.getMessage();
+            if (message.contains("{region}")) {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player != null) {
+                    String regionName = RegionManager.getRegionNameForPlayer(mc.player);
+                    event.setMessage(message.replace("{region}", regionName));
+                }
+            }
+        }
+
+        @SubscribeEvent
         public static void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase == TickEvent.Phase.END) {
                 Minecraft mc = Minecraft.getInstance();
